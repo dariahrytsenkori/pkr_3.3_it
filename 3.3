@@ -1,0 +1,133 @@
+#include <iostream>
+
+using namespace std;
+
+// структура вузла списку
+struct Node
+{
+    int data;      // інформаційне поле
+    Node* next;    // вказівник на наступний елемент
+    Node* prev;    // вказівник на попередній елемент
+};
+
+// створення нового вузла
+Node* CreateNode(int value)
+{
+    Node* node = new Node;
+    node->data = value;
+    node->next = nullptr;
+    node->prev = nullptr;
+    return node;
+}
+
+// додавання в кінець списку
+void AddToEnd(Node*& head, Node*& tail, int value)
+{
+    Node* node = CreateNode(value);
+
+    if (head == nullptr)
+    {
+        head = tail = node;
+    }
+    else
+    {
+        tail->next = node;
+        node->prev = tail;
+        tail = node;
+    }
+}
+
+// виведення списку
+void PrintList(Node* head)
+{
+    Node* temp = head;
+
+    while (temp != nullptr)
+    {
+        cout << temp->data << " ";
+        temp = temp->next;
+    }
+    cout << endl;
+}
+
+// виведення кожного елементу, який йде після заданого значення
+void DeleteAfterValue(Node*& head, Node*& tail, int value)
+{
+    Node* current = head;
+
+    while (current != nullptr)
+    {
+        if (current->data == value && current->next != nullptr)
+        {
+            Node* toDelete = current->next;
+
+            // якщо видаляємо останній елемент
+            if (toDelete == tail)
+            {
+                tail = current;
+                current->next = nullptr;
+            }
+            else
+            {
+                current->next = toDelete->next;
+                toDelete->next->prev = current;
+            }
+
+            delete toDelete;
+        }
+
+        current = current->next;
+    }
+}
+
+// очищення пам'яті
+void DeleteList(Node*& head)
+{
+    Node* temp;
+
+    while (head != nullptr)
+    {
+        temp = head;
+        head = head->next;
+        delete temp;
+    }
+}
+
+int main()
+{
+    Node* head = nullptr;
+    Node* tail = nullptr;
+
+    int n, value, key;
+
+    // формування списку
+    cout << "Enter number of elements: ";
+    cin >> n;
+
+    cout << "Enter elements: ";
+    for (int i = 0; i < n; i++)
+    {
+        cin >> value;
+        AddToEnd(head, tail, value);
+    }
+
+    // виведення початкового списку
+    cout << "Original list: ";
+    PrintList(head);
+
+    // введення значення
+    cout << "Enter value after which elements will be deleted: ";
+    cin >> key;
+
+    //виконання завдання
+    DeleteAfterValue(head, tail, key);
+
+    // виведення результату
+    cout << "Modified list: ";
+    PrintList(head);
+
+    // очищення пам’яті
+    DeleteList(head);
+
+    return 0;
+}
